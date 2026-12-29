@@ -7,6 +7,7 @@ import {
     canPlantKeeperCutting,
     plantKeeperCutting
 } from './game/KeeperCuttings.js';
+import { createIcon } from './ui-assets.js';
 
 const saves = new SaveStore(browserStorage);
 const openButton = document.getElementById('btnJournal');
@@ -14,6 +15,7 @@ const modal = document.getElementById('journalModal');
 const list = document.getElementById('journalList');
 const closeButton = document.getElementById('journalClose');
 const status = document.getElementById('journalStatus');
+const titleHeading = document.getElementById('journalTitle');
 let lastFocusedElement = null;
 
 const formatTrait = trait => String(trait || '').replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
@@ -24,6 +26,15 @@ function makeElement(tag, className = '', text = '') {
     if (className) element.className = className;
     if (text !== '') element.textContent = text;
     return element;
+}
+
+function makeIconButton(className, iconName, label) {
+    const button = makeElement('button', className);
+    button.type = 'button';
+    button.append(createIcon(iconName, 'ui-icon ui-icon-sm'));
+    const text = makeElement('span', '', label);
+    button.append(text);
+    return button;
 }
 
 function announce(message) {
@@ -70,16 +81,14 @@ function renderCuttingActions(card, current, record) {
 
     const actions = makeElement('div', 'journal-clone-actions');
     const archiveCheck = canArchiveKeeperCutting(current, record.id);
-    const archiveButton = makeElement('button', 'journal-cutting-button', '✂️ Propagate Cutting');
-    archiveButton.type = 'button';
+    const archiveButton = makeIconButton('journal-cutting-button', 'harvest', 'Propagate Cutting');
     archiveButton.dataset.journalArchiveCutting = record.id;
     archiveButton.disabled = !archiveCheck.ok;
     archiveButton.title = archiveCheck.ok ? 'Add one cutting from preserved Keeper stock.' : 'Keeper stock is unavailable.';
     actions.append(archiveButton);
 
     const plantCheck = canPlantKeeperCutting(current, record.id);
-    const plantButton = makeElement('button', 'journal-cutting-button primary', '🌱 Plant Cutting');
-    plantButton.type = 'button';
+    const plantButton = makeIconButton('journal-cutting-button primary', 'plant', 'Plant Cutting');
     plantButton.dataset.journalPlantCutting = record.id;
     plantButton.disabled = !plantCheck.ok;
     const reasons = {
@@ -125,12 +134,14 @@ function renderJournal() {
 
         const heading = makeElement('header', 'journal-card-heading');
         const title = makeElement('div');
+        const titleStrong = makeElement('strong');
+        if (record.keeper) titleStrong.append(createIcon('star', 'ui-icon ui-icon-sm'));
+        titleStrong.append(makeElement('span', '', record.plantName));
         title.append(
-            makeElement('strong', '', `${record.keeper ? '⭐ ' : ''}${record.plantName}`),
+            titleStrong,
             makeElement('span', '', `Phenotype ${phenotypeSeedLabel(record.phenotypeSeed)}`)
         );
-        const keeper = makeElement('button', 'journal-keeper-button', record.keeper ? '★ Keeper' : '☆ Mark Keeper');
-        keeper.type = 'button';
+        const keeper = makeIconButton('journal-keeper-button', 'star', record.keeper ? 'Keeper' : 'Mark Keeper');
         keeper.dataset.journalKeeper = record.id;
         keeper.setAttribute('aria-pressed', String(record.keeper));
         keeper.setAttribute('aria-label', `${record.keeper ? 'Remove keeper mark from' : 'Mark as keeper'} ${record.plantName} phenotype ${phenotypeSeedLabel(record.phenotypeSeed)}`);
@@ -176,7 +187,14 @@ function openJournal() {
     lastFocusedElement = document.activeElement;
     renderJournal();
     modal.style.display = 'flex';
-    closeButton?.focus();
+    const box = modal.querySelector('.modal-box');
+    if (box) box.scrollTop = 0;
+    if (titleHeading) {
+        titleHeading.setAttribute('tabindex', '-1');
+        titleHeading.focus({ preventScroll: true });
+    } else {
+        closeButton?.focus({ preventScroll: true });
+    }
 }
 
 function closeJournal() {
