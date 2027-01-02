@@ -25,6 +25,9 @@ assert.match(styles, /@media \(prefers-reduced-motion:\s*reduce\)/, 'CSS must re
 assert.match(styles, /\.env-step \{ width: 44px; height: 44px; \}/, 'compact environment step controls must retain 44px targets');
 assert.match(styles, /@media \(forced-colors: active\)/, 'CSS must retain forced-colors support');
 assert.match(styles, /#sceneContent[\s\S]*overflow-y:\s*auto/, 'scene content must stay vertically scrollable on compact screens');
+assert.match(styles, /#sceneContent[\s\S]*overflow-x:\s*auto/, 'scene content must keep local horizontal scrolling instead of clipping overflow');
+assert.match(styles, /height:\s*100vh;\s*height:\s*100dvh/, 'viewport shells must keep a 100vh fallback beside 100dvh');
+assert.doesNotMatch(styles, /overflow-x:\s*hidden/, 'scene overflow must be fixed at the source rather than clipped');
 assert.match(styles, /--thc-shell-header/, 'production shell must reserve space for the DTFSeeds header');
 assert.match(styles, /footer\.dtf-footer-v3/, 'production shell must keep the injected site footer from covering game controls');
 assert.match(styles, /\.modal\[role="dialog"\]/, 'production shell must keep game dialogs full-viewport');

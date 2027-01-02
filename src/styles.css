@@ -45,8 +45,7 @@ body {
     background: var(--dtf-bg);
     color: var(--text-primary);
     overflow: hidden;
-    height: 100vh;
-    height: 100dvh;
+    height: 100vh; height: 100dvh;
     user-select: none;
     overscroll-behavior: none;
     --thc-shell-header: 0px;
@@ -69,8 +68,7 @@ button, input, #actionBar { touch-action: manipulation; }
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: calc(100vh - var(--thc-shell-header, 0px));
-    height: calc(100dvh - var(--thc-shell-header, 0px));
+    height: calc(100vh - var(--thc-shell-header, 0px)); height: calc(100dvh - var(--thc-shell-header, 0px));
     max-height: calc(100dvh - var(--thc-shell-header, 0px));
     position: relative;
     overflow: hidden;
@@ -178,7 +176,8 @@ button, input, #actionBar { touch-action: manipulation; }
     gap: 11px;
     z-index: 3;
     overflow-y: auto;
-    overflow-x: hidden;
+    overflow-x: auto;
+    min-width: 0;
     overscroll-behavior: contain;
 }
 
@@ -928,8 +927,7 @@ button, input, #actionBar { touch-action: manipulation; }
     inset: 0;
     width: 100% !important;
     max-width: none !important;
-    height: 100vh;
-    height: 100dvh;
+    height: 100vh; height: 100dvh;
     max-height: none !important;
     background: rgba(4, 14, 9, 0.84);
     backdrop-filter: blur(14px);
