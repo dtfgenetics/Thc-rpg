@@ -202,6 +202,13 @@ function startUpdateLoop() {
     }, UPDATE_INTERVAL_MS);
 }
 
+function syncProductionShell() {
+    const header = document.querySelector('.dtf-global-header');
+    const height = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--thc-shell-header', `${height}px`);
+    document.body.style.setProperty('--thc-shell-header', `${height}px`);
+}
+
 function startNewGame() {
     const name = refs.nameInput.value.trim() || 'Green Thumb';
     browserStorage.removeItem(SAVE_KEY);
@@ -427,7 +434,7 @@ function waterPlant() {
         showDialog('Ready to Harvest', 'This plant is finished growing and ready to harvest.');
         return;
     }
-    game.plant.water(15);
+    game.plant.water(10);
     Audio.play('water');
     const hydration = Math.round(game.plant.hydration);
     const message = hydration > 92 ? 'The medium is very wet. More water can increase stress.' : hydration >= 45 ? 'Moisture is in a healthy game range.' : 'The plant is still dry and may need attention.';
@@ -579,7 +586,7 @@ function showDialog(title, text, choices = null, options = {}) {
             });
             refs.dialogChoices.append(button);
         }
-        refs.dialogClose.style.display = 'none';
+        refs.dialogClose.style.display = 'block';
     } else refs.dialogClose.style.display = 'block';
     refs.dialogModal.style.display = 'flex';
     const box = refs.dialogModal.querySelector('.modal-box');
@@ -846,8 +853,8 @@ function renderScene() {
             </div>
             <span class="npc-cta">${iconMarkup('talk', 'ui-icon ui-icon-sm')}<span>Talk</span></span>`;
         refs.sceneContent.append(card);
-        renderEquipmentShop();
         renderTravelOptions(loc?.exits || []);
+        renderEquipmentShop();
     } else {
         renderMainStreetHub(loc?.exits || []);
     }
@@ -967,7 +974,15 @@ function createEnvironmentPanel() {
 
     const note = document.createElement('p');
     note.className = 'simulation-note';
-    note.textContent = 'Upgrade gear at the Mentor Shop for finer game controls. These are simulation values, not real-world cultivation instructions.';
+    const stage = game.plant?.stage;
+    const stageHint = stage === 'seed'
+        ? 'Seed stage scores best with milder light and higher humidity. '
+        : stage === 'seedling'
+            ? 'Seedlings want moderate light and steady humidity. '
+            : stage === 'flowering'
+                ? 'Flowering prefers brighter light and drier air. '
+                : '';
+    note.textContent = `${stageHint}Upgrade gear at the Mentor Shop for finer game controls. These are simulation values, not real-world cultivation instructions.`;
 
     card.append(vpd, controls, note);
     return card;
@@ -1013,7 +1028,7 @@ function renderGrowRoom() {
             <div class="plant-stat"><span class="plant-stat-label">${iconMarkup('vigor', 'ui-icon ui-icon-sm')}Vigor</span><span class="stat-value">${Math.round(p.vigor)}%</span><div class="stat-bar"><div class="stat-bar-fill good" style="width:${Math.round(p.vigor)}%"></div></div></div>
             <div class="plant-stat"><span class="plant-stat-label">${iconMarkup('water', 'ui-icon ui-icon-sm')}Moisture</span><span class="stat-value">${Math.round(p.hydration)}%</span><div class="stat-bar"><div class="stat-bar-fill ${moistureColor}" style="width:${Math.round(p.hydration)}%"></div></div></div>
             <div class="plant-stat"><span class="plant-stat-label">${iconMarkup('stress', 'ui-icon ui-icon-sm')}Stress</span><span class="stat-value">${Math.round(p.stress)}%</span><div class="stat-bar"><div class="stat-bar-fill ${p.stress < 25 ? 'good' : p.stress < 60 ? 'warning' : 'danger'}" style="width:${Math.round(p.stress)}%"></div></div></div>
-            <div class="plant-stat"><span class="plant-stat-label">${iconMarkup('growth', 'ui-icon ui-icon-sm')}Growth</span><span class="stat-value">${Math.round(p.development)}%</span><div class="stat-bar"><div class="stat-bar-fill good" style="width:${Math.round(p.development)}%"></div></div></div>
+            <div class="plant-stat"><span class="plant-stat-label">${iconMarkup('growth', 'ui-icon ui-icon-sm')}Growth</span><span class="stat-value">${Math.round(p.development)}% · harvest at 80%</span><div class="stat-bar"><div class="stat-bar-fill good" style="width:${Math.round(p.development)}%"></div></div></div>
             <div class="plant-stat"><span class="plant-stat-label">${iconMarkup('room', 'ui-icon ui-icon-sm')}Room</span><span class="stat-value">${Math.round(p.environmentScore)}%</span><div class="stat-bar"><div class="stat-bar-fill ${p.environmentScore >= 75 ? 'good' : p.environmentScore >= 45 ? 'warning' : 'danger'}" style="width:${Math.round(p.environmentScore)}%"></div></div></div>
         </div>`;
     card.querySelector('.plant-name').textContent = p.name;
@@ -1132,6 +1147,8 @@ function bindEvents() {
 
 async function bootstrap() {
     bindEvents();
+    syncProductionShell();
+    window.addEventListener('resize', syncProductionShell, { passive: true });
     try {
         setLoading(15, 'Loading cultivation assets...');
         await ensureIconSprite();
@@ -1144,6 +1161,7 @@ async function bootstrap() {
         setLoading(100, 'Ready to grow');
         await new Promise(resolve => setTimeout(resolve, 120));
         refs.loading.style.display = 'none';
+        syncProductionShell();
         refs.nameInput.focus({ preventScroll: true });
     } catch (error) {
         console.error(error);
