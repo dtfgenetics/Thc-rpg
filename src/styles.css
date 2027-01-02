@@ -49,6 +49,7 @@ body {
     height: 100dvh;
     user-select: none;
     overscroll-behavior: none;
+    --thc-shell-header: 0px;
 }
 button, input { font: inherit; }
 button, input, #actionBar { touch-action: manipulation; }
@@ -68,9 +69,9 @@ button, input, #actionBar { touch-action: manipulation; }
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: calc(100vh - var(--thc-shell-header, 0px));
+    height: calc(100dvh - var(--thc-shell-header, 0px));
+    max-height: calc(100dvh - var(--thc-shell-header, 0px));
     position: relative;
     overflow: hidden;
     background: radial-gradient(ellipse at 50% 0%, #173824 0%, #0b2015 45%, #07170f 100%);
@@ -888,12 +889,12 @@ button, input, #actionBar { touch-action: manipulation; }
 }
 #actionBar button:active:not(:disabled) { transform: scale(0.96); }
 #actionBar button:disabled {
-    opacity: 0.44;
+    opacity: 0.68;
     cursor: not-allowed;
     transform: none;
     background: rgba(16, 40, 26, 0.55);
-    border-color: rgba(246, 244, 234, 0.08);
-    color: var(--dtf-subtle);
+    border-color: rgba(246, 244, 234, 0.12);
+    color: var(--dtf-muted);
     box-shadow: none;
 }
 #actionBar .btn-primary {
@@ -925,9 +926,11 @@ button, input, #actionBar { touch-action: manipulation; }
 .modal {
     position: fixed;
     inset: 0;
-    width: 100%;
+    width: 100% !important;
+    max-width: none !important;
     height: 100vh;
     height: 100dvh;
+    max-height: none !important;
     background: rgba(4, 14, 9, 0.84);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -1266,4 +1269,25 @@ button:focus-visible, input:focus-visible, .npc-card:focus-visible, .district-ca
         outline: 3px solid Highlight;
         outline-offset: 3px;
     }
+}
+
+/* DTFSeeds production shell: keep the fullscreen game usable under the site header. */
+html:has(.dtf-global-header),
+body:has(.dtf-global-header) {
+    background: var(--dtf-bg) !important;
+    color: var(--dtf-ink) !important;
+}
+body:has(.dtf-global-header) > footer.dtf-footer-v3,
+body:has([data-dtf-shell="footer-v6"]) > [data-dtf-shell="footer-v6"] {
+    display: none !important;
+}
+body:has(.dtf-global-header) #nameInput {
+    background: rgba(7, 23, 15, 0.72) !important;
+    color: var(--dtf-ink) !important;
+    border-color: rgba(213, 177, 90, 0.32) !important;
+}
+body:has(.dtf-global-header) .modal[role="dialog"] {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
 }

@@ -4,7 +4,7 @@ A browser-based cultivation RPG vertical slice for the DTF game hub.
 
 ## Status
 
-**Playable release-candidate vertical slice in active development.**
+**Playable six-chapter cultivation RPG prepared for DTFSeeds production packaging.**
 
 The 2.1 campaign expands the original three-chapter grow loop into six connected chapters and makes Keeper selection a required progression mechanic rather than a detached journal feature.
 
